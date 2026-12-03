@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Vacinaventura</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap">
 <style>
@@ -11,15 +11,20 @@
 :root[data-theme="dark"]{--bg:#0e2a33;--ink:#d9f2ee;--card:#17414d;--btn:#ff7d6a;--btnink:#2a0b07;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 20px}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;background:var(--bg);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 20px}
 h1{margin:0;font-size:clamp(1.6rem,5vw,2.4rem);font-weight:800}
 canvas{width:100%;max-width:900px;aspect-ratio:16/9;border-radius:18px;background:var(--card);touch-action:none;display:block}
 .pad{display:flex;flex-wrap:wrap;gap:10px;width:100%;max-width:900px;justify-content:space-between;align-items:center}
 .pad div{display:flex;gap:10px}
-.pad button{font:inherit;font-weight:800;font-size:1.5rem;min-width:72px;height:60px;border:0;border-radius:16px;background:var(--btn);color:var(--btnink);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button{font:inherit;font-weight:800;font-size:1.5rem;min-width:84px;height:72px;border:0;border-radius:16px;background:var(--btn);color:var(--btnink);touch-action:none;user-select:none;-webkit-user-select:none}
 .pad .sm{min-width:48px;height:44px;font-size:1.1rem;opacity:.85}
 .pad button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-p{margin:0;max-width:60ch;text-align:center}
+p{margin:0;max-width:60ch;text-align:center;font-size:.85rem}
+.pad>div:nth-child(3){order:0}.pad>div:nth-child(2){order:1}.pad>div:first-child{order:2}
+.rot{display:none}
+@media (orientation:portrait) and (max-width:640px){.rot{display:block}}
+@media (max-width:640px){.pad{justify-content:center}.pad>div:nth-child(2){order:-1;width:100%;justify-content:center}.pad>div:first-child{margin-left:auto}.pad>div:nth-child(3){margin-right:auto}}
+@media (orientation:landscape) and (max-height:520px){body{padding:0;gap:0}h1,p{display:none}canvas{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:auto;max-width:100vw;border-radius:0}.pad{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;flex-wrap:nowrap;pointer-events:none;padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}.pad button{opacity:.55;pointer-events:auto}.pad>div:nth-child(2){position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:auto;order:0;pointer-events:auto}.pad .sm{opacity:.6}}
 </style>
 </head>
 <body>
@@ -30,9 +35,11 @@ p{margin:0;max-width:60ch;text-align:center}
   <div><button class="sm" data-k="d" aria-label="Entrar no cano">▼</button><button class="sm" id="bp" aria-label="Pausar">II</button><button class="sm" id="bm" aria-label="Som">🔊</button></div>
   <div><button data-k="j" aria-label="Pular">Pular</button></div>
 </div>
-<p>Setas ou A/D para mover, espaço para pular. Ao tomar qualquer vacina, você libera na fase: pulo duplo, corrida e, depois do pulo duplo, mais um pulo para flutuar. Os upgrades resetam a cada fase; a imunidade fica. Segure pular nos cipós verdes para escalar. Dá para subir nas plataformas pulando por baixo delas. Cuidado com espinhos que somem e voltam, agulhas que caem e o chefe no fim de cada fase: pule em cima dele com a vacina certa! Em cima de um cano com ▼, aperte ▼ (ou seta para baixo/S) para entrar numa sala secreta opcional; o cano da saída leva de volta à fase, mais adiante. Enter inicia, P pausa, M liga/desliga som e música.</p>
+<p class="rot">📱 Gire o celular para jogar em tela cheia.</p>
+<p>Setas ou A/D para mover, espaço para pular. Ao tomar qualquer vacina, você libera na fase: pulo duplo, corrida e, depois do pulo duplo, mais um pulo para flutuar. Os upgrades resetam a cada fase; a imunidade fica. Segure pular nos cipós verdes para escalar. Dá para subir nas plataformas pulando por baixo delas. Cuidado com espinhos que somem e voltam. Pule dentro do cano do teto, no alto das torres, para ir à sala secreta. Contra o chefe no fim de cada fase: pule em cima dele com a vacina certa! Em cima de um cano com ▼, aperte ▼ (ou seta para baixo/S) para entrar numa sala secreta opcional; o cano da saída leva de volta à fase, mais adiante. Enter inicia, P pausa, M liga/desliga som e música.</p>
 <script>
 const c=document.getElementById('g'),x=c.getContext('2d');
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h,r){r=Array.isArray(r)?r[0]:r||0;r=Math.min(r,w/2,h/2);this.moveTo(a+r,b);this.arcTo(a+w,b,a+w,b+h,r);this.arcTo(a+w,b+h,a,b+h,r);this.arcTo(a,b+h,a,b,r);this.arcTo(a,b,a+w,b,r);this.closePath()};
 const W=800,H=450,F='"Baloo 2",system-ui,sans-serif',INK='#0f4c4c';
 const dpr=Math.min(window.devicePixelRatio||1,2);c.width=W*dpr;c.height=H*dpr;
 const D={
@@ -53,7 +60,7 @@ const LV=[{n:'Infância',nw:['sar'],mx:['sar']},{n:'Inverno',nw:['gri'],mx:['gri
 {n:'Escola',nw:['tet','men'],mx:['tet','men','hep','cov','gri','pol','feb','sar']},
 {n:'Adolescência',nw:['hpv'],mx:['hpv','tet','men','hep','cov','gri','pol','feb']},
 {n:'Imunidade total',nw:[],mx:['hpv','tet','men','hep','cov','gri','pol','feb','sar']}];
-let LW,P,V,A,I,S,R,LD,PI,FL,B,cps,goal,cam=0,p,st='intro',cp=0,got=0,t=0,mt=0,msg='',lv=0,have={},s=1,paused=0,mute=0,best=0,PT=[],shake=0;
+let LW,P,V,A,I,S,R,LD,PI,FL,CP,B,cps,goal,cam=0,p,st='gate',cp=0,got=0,t=0,mt=0,msg='',lv=0,have={},s=1,paused=0,mute=0,best=0,PT=[],shake=0;
 try{best=+localStorage.getItem('vacinaventura-best')||0}catch(e){}
 function saveBest(){if(got>best){best=got;try{localStorage.setItem('vacinaventura-best',best)}catch(e){}}}
 const rnd=()=>(s=s*16807%2147483647)/2147483647;
@@ -79,7 +86,7 @@ function buildBonus(){bonus=1;LW=900;cp=0;goal=1e9;cps=[60];V=[];I=[];S=[];R=[];
  for(const q of [[245,290],[445,220],[645,290]])for(let i=-1;i<2;i++)A.push({x:q[0]+i*30,y:q[1],on:1});
  A.push({x:445,y:150,on:1})}
 function build(n){
- s=n*977+13;const L=LV[n];LW=2800+Math.min(n,6)*400;P=[];V=[];A=[];I=[];S=[];R=[];LD=[];PI=[];FL=[];cps=[60];
+ s=n*977+13;const L=LV[n];LW=2800+Math.min(n,6)*400;P=[];V=[];A=[];I=[];S=[];R=[];LD=[];PI=[];FL=[];CP=[];cps=[60];
  let px=0,i=0;const sg=[];
  while(px<LW){
   const last=i>0&&LW-px<1100,len=i==0?750:last?Math.max(LW-px,520):420+rnd()*260;
@@ -88,7 +95,7 @@ function build(n){
   const gap=100+rnd()*30+Math.min(n,5)*6;
   if(!last&&gap>112)P.push([px+len+gap/2-30,350,60,16]);
   px+=len+gap;i++}
- let pend=null;sg.forEach(([sx,len],j)=>{
+ let pend=null,np=0,nt=0;sg.forEach(([sx,len],j)=>{
   const m=1+(rnd()<.6?1:0);
   for(let k=0;k<m;k++){const w=110+rnd()*50,fx=sx+80+rnd()*Math.max(1,len-w-160),fy=235+rnd()*85;P.push([fx,fy,w,16]);A.push({x:fx+w/2,y:fy-30,on:1})}
   for(let a=0;a<3;a++)A.push({x:sx+len/2-40+a*40,y:372,on:1});
@@ -98,13 +105,13 @@ function build(n){
    if(len>520){const w=36+rnd()*30;S.push([sx+170+rnd()*Math.max(1,len-340-w),388,w,12])}
    if(n>1&&len>560&&rnd()<.7){const w=36+rnd()*30;S.push([sx+170+rnd()*Math.max(1,len-340-w),388,w,12])}
    if(n>0&&rnd()<.55){const cx=sx+len/2,cy=250+rnd()*20,rr=60+rnd()*25,a=rnd()*6.28,lin=rnd()<.5?0:1+(rnd()<.4?1:0),R_=rr*(lin==1?1.6:1);R.push({cx,cy,r:R_,a,lin,sp:(rnd()<.5?-1:1)*(.022+n*.002)*(lin==1?.6:1),w:76,h:14,x:cx+Math.cos(a)*R_-38,y:cy+Math.sin(a)*R_,ox:0,oy:0,dx:0,dy:0});A.push({x:cx,y:lin==1?cy-40:cy-R_-34,on:1})}
-   if(n>0&&len>480&&rnd()<.5){const fx=sx+len*.55+rnd()*len*.2,fy=130+rnd()*30;P.push([fx,fy,110,16]);LD.push([fx-44,fy-50,34,450-fy]);for(let a=0;a<4;a++)A.push({x:fx+16+a*26,y:fy-30,on:1})}
-   if(len>500){
+   if(len>480&&(rnd()<.7||!nt&&j>=sg.length-3)){nt++;const fx=sx+len*.55+rnd()*len*.2,fy=130+rnd()*30;P.push([fx,fy,110,16]);LD.push([fx-44,fy-50,34,450-fy]);CP.push({x:fx+55});for(let a=0;a<4;a++)A.push({x:fx+16+a*26,y:fy-30,on:1})}
+   if(len>=440){
     if(pend&&j>=pend.j+2){const h=70,q={x:sx+110,y:400-h,w:56,h,to:0};P.push([q.x,q.y,q.w,q.h]);PI.push(q);pend.to=q;pend=null}
-    else if(!pend&&j%3==1&&j<sg.length-3){const h=70+rnd()*20,q={x:sx+len-120,y:400-h,w:56,h,to:null,j};P.push([q.x,q.y,q.w,q.h]);PI.push(q);pend=q}}
+    else if(!pend&&j>=1&&j<sg.length-2&&(j%3==1||!np&&j>=sg.length-3)){np++;const h=70+rnd()*20,q={x:sx+len-120,y:400-h,w:56,h,to:null,j};P.push([q.x,q.y,q.w,q.h]);PI.push(q);pend=q}}
    if(n>0&&len>560&&rnd()<.6){const w=40;S.push([sx+170+rnd()*Math.max(1,len-340-w),388,w,12,1,Math.floor(rnd()*150)])}
-   if(n>0&&rnd()<.6)FL.push({x:sx+120+rnd()*(len-240),y:30,y0:30,st:0,tm:0});
-   if(n>3&&rnd()<.5)FL.push({x:sx+120+rnd()*(len-240),y:30,y0:30,st:0,tm:0});
+   
+   
    if(j%2==0)cps.push(sx+40)}});
  L.nw.forEach((k,j)=>{if(have[k])return;const vx=240+j*240;P.push([vx-40,310,80,16]);I.push({k,x:vx,y:282})});
  if(!L.nw.length){P.push([200,310,80,16]);I.push({k:'gri',x:240,y:282})}goal=LW-110;{const lsx=sg[sg.length-1][0],mn=lsx+190,mx=goal-40,hp=3+(n>>1);B={k:['sar','gri','pol','cov','hep','men','hpv','gri'][n]||'sar',x:(mn+mx)/2,y:365,mn,mx,d:1,hp,mhp:hp,inv:0,vy:0,jt:90,on:1}}}
@@ -121,7 +128,13 @@ addEventListener('keydown',e=>{const k=map[e.key];if(k){K[k]=1;if(k=='j'&&p&&!pa
  if(e.key=='m'||e.key=='M')toggleMute();
  if(e.key=='Enter'||(e.key==' '&&st!='play'))go()});
 addEventListener('keyup',e=>{if(map[e.key])K[map[e.key]]=0});
-document.querySelectorAll('.pad [data-k]').forEach(b=>{const k=b.dataset.k;
+const ptr={},padEl=document.querySelector('.pad'),kAt=(px,py)=>{const e=document.elementFromPoint(px,py),b=e&&e.closest&&e.closest('[data-k]');return b?b.dataset.k:null};
+function setK(id,k){const o=ptr[id];if(o===k)return;if(o)K[o]=0;ptr[id]=k;if(k){K[k]=1;if(k=='j'){if(!paused&&p)p.jb=8;if(st!='play')go()}}}
+padEl.addEventListener('pointerdown',e=>{const k=kAt(e.clientX,e.clientY);if(k){e.preventDefault();try{padEl.setPointerCapture(e.pointerId)}catch(_){}setK(e.pointerId,k)}});
+padEl.addEventListener('pointermove',e=>{if(e.pointerId in ptr)setK(e.pointerId,kAt(e.clientX,e.clientY))});
+['pointerup','pointercancel'].forEach(n=>padEl.addEventListener(n,e=>{if(e.pointerId in ptr){setK(e.pointerId,null);delete ptr[e.pointerId]}}));
+addEventListener('contextmenu',e=>e.preventDefault());
+[].forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1;if(k=='j'){if(!paused)p.jb=8;if(st!='play')go()}});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>K[k]=0))});
 document.getElementById('bp').addEventListener('click',togglePause);
@@ -129,7 +142,7 @@ document.getElementById('bm').addEventListener('click',toggleMute);
 c.addEventListener('pointerdown',()=>{if(paused)paused=0;else if(st!='play')go()});
 addEventListener('blur',()=>{if(st=='play')paused=1;K.l=K.r=K.j=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st=='play')paused=1});
-function go(){if(st=='intro'){st='start';return}
+function go(){if(st=='gate'){st='intro';it=0;unlockAudio();return}if(st=='intro'){st='start';try{speechSynthesis.cancel()}catch(e){}return}
  if(st=='start'||st=='win'){lv=0;have={};got=0;startLevel();st='play';snd(520,.15,'triangle',880)}
  else if(st=='lvl'){lv++;startLevel();st='play';snd(520,.15,'triangle',880)}
  else if(st=='lose'){p.hp=3;resp();st='play';snd(520,.15,'triangle',880)}}
@@ -137,10 +150,10 @@ const hit=(a,b)=>a.x<b[0]+b[2]&&a.x+a.w>b[0]&&a.y<b[1]+b[3]&&a.y+a.h>b[1];
 function move(o,dx,dy){o.x+=dx;for(const q of P)if(q[3]>=30&&hit(o,q)){if(dx>0)o.x=q[0]-o.w;else if(dx<0)o.x=q[0]+q[2]}
  o.y+=dy;o.g=0;for(const q of P)if(hit(o,q)){if(q[3]<30&&(dy<=0||o.y+o.h-dy>q[1]+1))continue;if(dy>0){o.y=q[1]-o.h;o.vy=0;o.g=1}else if(dy<0){o.y=q[1]+q[3];o.vy=0}}}
 function hurt(){if(p.inv>0)return;
- shake=10;
+ shake=10;try{navigator.vibrate&&navigator.vibrate(50)}catch(e){}
  if(p.sh){p.sh=0;p.inv=60;msg='Escudo gasto';mt=60;snd(300,.2,'sawtooth',150);return}
  p.hp--;p.inv=90;snd(220,.3,'sawtooth',90);if(p.hp<=0){st='lose';saveBest()}}
-function update(){t++;if(st=='intro'&&++it>1500)st='start';if(st!='play'||paused)return;
+function update(){t++;if(st=='intro'){it++;for(const q of it<1300?ITXT:ITX3)if(q[0]+(it<1300?0:1300)==it)say(q[1]);if(it>3910){st='start';try{speechSynthesis.cancel()}catch(e){}}}if(st!='play'||paused)return;
  if(tr){tr.t++;if(tr.t==30)tr.fn();if(tr.t>=50)tr=null;return}
  const ax=K.r-K.l,mx=up.ur?5.2:3.7;
  if(ax){p.vx+=ax*.5;p.f=ax}else p.vx*=.8;
@@ -157,7 +170,7 @@ function update(){t++;if(st=='intro'&&++it>1500)st='start';if(st!='play'||paused
  
  move(p,p.vx,p.vy);
  for(const r of R)if(p.vy>=0&&p.x+p.w>r.x&&p.x<r.x+r.w&&p.y<r.y&&p.y+p.h>=r.y-4&&p.y+p.h-p.vy<=r.oy+6){p.y=r.y-p.h;p.vy=0;p.g=1;p.x+=r.dx}
- for(const q of PI)if(q.to&&K.d&&p.g&&Math.abs(p.y+p.h-q.y)<3&&p.x+p.w>q.x+8&&p.x<q.x+q.w-8){K.d=0;K.l=K.r=K.j=0;p.vx=0;snd(300,.5,'square',90);tr={t:0,src:q,dst:null,fn:()=>{const e=q.to;if(e==='back'){const m=MS;P=m.P;V=m.V;A=m.A;I=m.I;S=m.S;R=m.R;LD=m.LD;PI=m.PI;cps=m.cps;goal=m.goal;LW=m.LW;cp=m.cp;bonus=0;MS=null;tr.dst=m.e;p.x=m.e.x+m.e.w/2-p.w/2;p.y=m.e.y-p.h;msg='De volta! Atalho para frente';mt=120}else{MS={P,V,A,I,S,R,LD,PI,cps,goal,LW,cp,e};q.to=null;buildBonus();tr.dst=PI[0];p.x=PI[0].x+14;p.y=PI[0].y-p.h;msg='Sala secreta! Pegue os anticorpos e ache a saída';mt=160}p.vx=p.vy=0;cam=Math.max(0,Math.min(LW-W+60,p.x-W/2+13));burst(p.x+13,p.y,'#46c27a',16)}};break}
+ for(const q of PI)if(q.to&&K.d&&p.g&&Math.abs(p.y+p.h-q.y)<3&&p.x+p.w>q.x+8&&p.x<q.x+q.w-8){K.d=0;K.l=K.r=K.j=0;p.vx=0;snd(300,.5,'square',90);tr={t:0,src:q,dst:null,fn:()=>{const e=q.to;if(e==='back'){const m=MS;P=m.P;V=m.V;A=m.A;I=m.I;S=m.S;R=m.R;LD=m.LD;PI=m.PI;cps=m.cps;goal=m.goal;LW=m.LW;cp=m.cp;bonus=0;MS=null;tr.dst=m.e.ceil?null:m.e;p.x=m.e.x+m.e.w/2-p.w/2;p.y=m.e.ceil?m.e.y:m.e.y-p.h;msg='De volta! Atalho para frente';mt=120}else{MS={P,V,A,I,S,R,LD,PI,cps,goal,LW,cp,e};q.to=null;buildBonus();tr.dst=PI[0];p.x=PI[0].x+14;p.y=PI[0].y-p.h;msg='Sala secreta! Pegue os anticorpos e ache a saída';mt=160}p.vx=p.vy=0;cam=Math.max(0,Math.min(LW-W+60,p.x-W/2+13));burst(p.x+13,p.y,'#46c27a',16)}};break}
  if(p.x<0)p.x=0;
  if(p.inv>0)p.inv--;
  if(p.y>H+80){p.hp--;snd(200,.3,'sawtooth',70);if(p.hp<=0){st='lose';saveBest();resp()}else resp()}
@@ -172,6 +185,7 @@ function update(){t++;if(st=='intro'&&++it>1500)st='start';if(st!='play'||paused
    if(p.vy>0&&p.y+p.h<B.y-8){if(have[B.k]){B.hp--;B.inv=60;p.vy=-11;burst(B.x,B.y-20,D[B.k].col,18);snd(250,.3,'square',700);if(B.hp<=0){B.on=0;msg='Chefe derrotado! A saída abriu';mt=160;burst(B.x,B.y,D[B.k].col,40);snd(500,.6,'triangle',1500)}}else{p.vy=-10;msg='Sem a vacina '+D[B.k].v+' não adianta!';mt=100;snd(180,.12,'square')}}
    else hurt()}}
  for(const q of S)if(p.inv<=0&&(!q[4]||((t+q[5])%150)<80)&&hit(p,q)){hurt();p.vy=-8}
+ if(!bonus&&!tr)for(const q of CP)if(!q.used&&p.y<46&&p.vy<=0&&p.x+p.w>q.x-20&&p.x<q.x+20){warpC(q);break}
  if(!bonus)for(const f of FL){if(f.st==0&&Math.abs(p.x+13-f.x)<80)f.st=1;else if(f.st==1){f.y+=7;if(f.y>370){f.st=2;f.tm=100}else if(p.inv<=0&&hit(p,[f.x-6,f.y,12,34])){hurt();f.st=2;f.tm=100}}else if(f.st==2&&--f.tm<=0){f.st=0;f.y=f.y0}}
  for(let i=I.length-1;i>=0;i--){const it=I[i];
   if(Math.abs(it.x-(p.x+13))<26&&Math.abs(it.y-(p.y+19))<34){have[it.k]=1;up.ud=up.ur=up.uf=1;I.splice(i,1);
@@ -199,7 +213,8 @@ function dis(v){const d=D[v.k],k=v.k,y=v.y+(k=='feb'?Math.sin(t/10)*6:0);x.save(
  if(Math.abs(v.x-p.x)<280){x.font='800 13px '+F;x.textAlign='center';x.fillStyle=INK;x.fillText(d.n,v.x,v.y-38);x.textAlign='left'}}
 function draw(){
  x.setTransform(dpr,0,0,dpr,0,0);
- if(st=='intro'){drawIntro();return}
+ if(st=='gate'){drawGate2();return}
+ if(st=='intro'){if(it<1300)drawIntro();else{const o=it;it=o-1300;drawIntro2();it=o;if(o<1310){x.fillStyle='rgba(255,255,255,'+(1-(o-1300)/10)+')';x.fillRect(0,0,W,H)}}return}
  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,bonus?'#2b4a6f':'#bfe9e4');g.addColorStop(1,bonus?'#4d6f95':'#eefaf7');x.fillStyle=g;x.fillRect(0,0,W,H);
  x.textBaseline='top';
  for(let i=0;i<14;i++){const bx=((i*257-cam*.3+t*.15)%1000+1000)%1000-100,by=40+(i*83)%300;circ(bx,by,14+(i%3)*8,'rgba(255,107,87,.18)');circ(bx,by,5,'rgba(255,255,255,.5)')}
@@ -215,7 +230,7 @@ function draw(){
  for(const q of LD){x.strokeStyle='#2f8f5b';x.lineWidth=5;x.lineCap='round';x.beginPath();const vc=q[0]+q[2]/2;x.moveTo(vc,q[1]);for(let y=q[1];y<q[1]+q[3];y+=20)x.lineTo(vc+(((y/20)|0)%2?5:-5),y+20);x.stroke();x.fillStyle='#4fb286';for(let y=q[1]+10;y<q[1]+q[3];y+=40){x.beginPath();x.ellipse(vc+9,y,7,3.5,-.5,0,7);x.fill()}}
  for(const r of R){x.strokeStyle='rgba(15,76,76,.18)';x.lineWidth=2;x.beginPath();if(r.lin==1){x.moveTo(r.cx-r.r,r.cy);x.lineTo(r.cx+r.r,r.cy)}else if(r.lin==2){x.moveTo(r.cx,r.cy-r.r);x.lineTo(r.cx,r.cy+r.r)}else x.arc(r.cx,r.cy,r.r,0,7);x.stroke();circ(r.cx,r.cy,5,'rgba(15,76,76,.3)');x.fillStyle=r.lin?'#3fa7d6':'#ff8a3d';x.beginPath();x.roundRect(r.x,r.y,r.w,r.h,7);x.fill();x.fillStyle='#ffd0a8';x.fillRect(r.x+4,r.y,r.w-8,4)}
  if(!bonus)for(const f of FL){if(f.st==2)continue;x.save();x.translate(f.x,f.y);x.fillStyle='#fff';x.strokeStyle='#b8323f';x.lineWidth=2;x.beginPath();x.roundRect(-5,0,10,22,3);x.fill();x.stroke();x.fillStyle='#b8323f';x.fillRect(-1,22,2,12);x.fillRect(-7,-3,14,3);x.restore()}
- if(!bonus)for(const f of FL){const sh=f.st==0&&Math.abs(p.x+13-f.x)<140?Math.sin(t)*1.5:0;x.fillStyle='#2f9e5b';x.fillRect(f.x-18+sh,0,36,34);x.fillStyle='#46c27a';x.fillRect(f.x-23+sh,28,46,14);x.fillStyle='#1d6e3d';x.fillRect(f.x+10+sh,0,6,28);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(f.x-14+sh,2,5,24)}
+ if(!bonus)for(const f of CP){x.fillStyle='#2f9e5b';x.fillRect(f.x-18,0,36,34);x.fillStyle='#46c27a';x.fillRect(f.x-23,28,46,14);x.fillStyle='#1d6e3d';x.fillRect(f.x+10,0,6,28);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(f.x-14,2,5,24);if(!f.used){x.font='800 22px '+F;x.textAlign='center';x.fillStyle='#fff';x.fillText('▲',f.x,46+Math.sin(t/8)*4);x.textAlign='left'}}
  for(const q of S){const sa=!q[4]||((t+q[5])%150)<80;x.globalAlpha=sa?1:.2;x.fillStyle=q[4]?'#e8742a':'#b8323f';const m=Math.max(3,Math.round(q[2]/12)),w=q[2]/m;for(let i=0;i<m;i++){x.beginPath();x.moveTo(q[0]+i*w,400);x.lineTo(q[0]+i*w+w/2,q[1]-6);x.lineTo(q[0]+(i+1)*w,400);x.fill()}}
  x.globalAlpha=1;for(const a of A){if(!a.on)continue;const b=Math.sin(t/12+a.x)*3;x.strokeStyle='#ffc233';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(a.x,a.y+8+b);x.lineTo(a.x,a.y+b);x.lineTo(a.x-7,a.y-8+b);x.moveTo(a.x,a.y+b);x.lineTo(a.x+7,a.y-8+b);x.stroke()}
  for(const it of I){const d=D[it.k],b=Math.sin(t/14)*4;circ(it.x,it.y+b,22,'rgba(255,255,255,.6)');
@@ -226,7 +241,7 @@ function draw(){
  if(B.on&&!bonus&&!(B.inv>0&&Math.floor(t/4)%2)){x.save();x.translate(B.x,B.y);x.scale(2.5,2.5);x.translate(-B.x,-B.y);dis(B);x.restore();x.fillStyle='rgba(0,0,0,.5)';x.fillRect(B.x-42,B.y-58,84,9);x.fillStyle='#e0364a';x.fillRect(B.x-40,B.y-56,80*B.hp/B.mhp,5)}
  for(const q of PT){x.globalAlpha=Math.min(1,q.l/20);circ(q.x,q.y,3,q.c)}x.globalAlpha=1;
  if(!(p.inv>0&&Math.floor(t/4)%2)){
-  let off=0,cl=null;if(tr){cl=tr.t<30?tr.src:tr.dst;off=cl?p.h*(tr.t<30?tr.t/30:1-(tr.t-30)/20):0}
+  let off=0,cl=null;if(tr){if(tr.up&&tr.t<30)off=-60*tr.t/30;else{cl=tr.t<30?tr.src:tr.dst;off=cl?p.h*(tr.t<30?tr.t/30:1-(tr.t-30)/20):0}}
   if(cl){x.save();x.beginPath();x.rect(cl.x-30,-200,cl.w+60,cl.y+206);x.clip()}
   const px=p.x,py=p.y+off;
   x.fillStyle=INK;x.fillRect(px+5,py+34,7,4);x.fillRect(px+15,py+34,7,4);
@@ -249,6 +264,99 @@ function draw(){
  else if(paused){x.fillStyle='rgba(15,76,76,.8)';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#fff';x.font='800 52px '+F;x.fillText('Pausado',W/2,150);x.font='500 20px '+F;x.fillText('Toque ou pressione P para continuar',W/2,225);x.textAlign='left'}}
 let it=0;
 function vaci(px,py,fc){x.fillStyle=INK;x.fillRect(px+5,py+34,7,4);x.fillRect(px+15,py+34,7,4);x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=2.5;x.beginPath();x.roundRect(px,py+6,26,30,8);x.fill();x.stroke();x.fillStyle='#ff6b57';x.beginPath();x.roundRect(px+2,py+16,22,18,6);x.fill();x.fillStyle=INK;x.fillRect(px+9,py-6,8,4);x.fillRect(px+12,py-2,2,8);x.fillRect(px+4,py-8,18,3);circ(px+8+fc*2,py+24,2.6,'#fff');circ(px+18+fc*2,py+24,2.6,'#fff');circ(px+8+fc*3,py+24,1.2,'#000');circ(px+18+fc*3,py+24,1.2,'#000')}
+function streaks(c,f,y0,y1){x.strokeStyle=c;x.lineWidth=2;for(let i=0;i<22;i++){const y=y0+(i*37)%(y1-y0),l=60+(i*53)%180,sx=((f*18+i*131)%(W+300))-150;x.beginPath();x.moveTo(sx,y);x.lineTo(sx+l,y);x.stroke()}}
+function mon(cx,cy,r,c,f,fill){x.save();x.translate(cx,cy);x.rotate(f/90);x.strokeStyle=c;x.lineWidth=3;for(let i=0;i<12;i++){const a=i*Math.PI/6;x.beginPath();x.moveTo(Math.cos(a)*r,Math.sin(a)*r);x.lineTo(Math.cos(a)*r*1.3,Math.sin(a)*r*1.3);x.stroke()}x.rotate(-f/90);x.beginPath();x.arc(0,0,r,0,7);if(fill){x.fillStyle=fill;x.fill()}x.stroke();circ(-r*.3,-r*.1,r*.16,c);circ(r*.3,-r*.1,r*.16,c);x.restore()}
+function eyes(cx,cy,s,f){for(const d of[-1,1]){x.fillStyle='#fff';x.beginPath();x.ellipse(cx+d*s*.7,cy,s*.5,s*.32,0,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(cx+d*s*.7+Math.sin(f/15)*s*.1,cy,s*.2,0,7);x.fill()}}
+function nameCard(t,l){x.font='800 42px '+F;x.lineJoin='round';x.lineWidth=7;x.strokeStyle='#000';x.fillStyle='#fff';const xx=Math.min(40,-460+l*14);x.strokeText(t,xx,290);x.fillText(t,xx,290)}
+function vaciWire(px,py){x.save();x.translate(px,py);x.scale(2.6,2.6);x.strokeStyle='#3dff8c';x.lineWidth=1.2;x.beginPath();x.roundRect(0,6,26,30,8);x.roundRect(2,16,22,18,6);x.rect(4,-8,18,3);x.rect(9,-6,8,4);x.rect(5,34,7,4);x.rect(15,34,7,4);x.stroke();x.restore()}
+function scarf(f,ox,oy){x.strokeStyle='#ff6b57';x.lineWidth=5;x.lineCap='round';x.beginPath();for(let q=0;q<9;q++){const sx=ox-q*9,sy=oy+Math.sin(f/4+q)*3;q?x.lineTo(sx,sy):x.moveTo(sx,sy)}x.stroke()}
+const ITX3=[[20,'Carteira original detectada.'],[170,'Vaci: imunidade cem por cento.'],[320,'Dr. Virulento, o mestre das doenças.'],[500,'A Vaci corre para a batalha!'],[660,'Seus aliados confiam nela.'],[840,'Ela é a última esperança!'],[1020,'Sarampo, o chefe da Infância!'],[1150,'Gripe, o chefe do Inverno!'],[1280,'Poliomielite, nos Trópicos!'],[1410,'Covid-19, a grande pandemia!'],[1540,'Hepatite B, a ameaça silenciosa!'],[1670,'Meningite, o perigo na Escola!'],[1800,'HPV, o inimigo da Adolescência!'],[1940,'Imunópolis precisa de uma heroína.'],[2120,'Vamos vacinar o mundo!']];
+function say(t){if(mute||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('Covid-19','Covid dezenove').replace('HPV','agá pê vê'));u.lang='pt-BR';u.rate=1.1;u.pitch=.9;const v=speechSynthesis.getVoices().find(q=>q.lang&&q.lang.toLowerCase().startsWith('pt'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function drawGate2(){const f=t;x.textBaseline='top';x.textAlign='left';
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#070b24');g.addColorStop(.6,'#2a1740');g.addColorStop(1,'#5a2748');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<50;i++){x.fillStyle='rgba(255,255,255,'+(.25+.35*Math.sin(f/25+i*3))+')';x.fillRect((i*89)%W,(i*47)%260,2,2)}
+ x.save();x.shadowColor='#ffe9a8';x.shadowBlur=30;circ(670,110,34,'#fff3cf');x.restore();
+ for(let L=0;L<2;L++){const sp=L?.35:.15,bw=L?52:40,col=L?'#150f2e':'#2b1f4d';for(let i=-1;i<20;i++){const id=i+Math.floor(f*sp/bw),bx=i*bw-(f*sp)%bw,h=(L?70:110)+((id*61)%90+90)%90;x.fillStyle=col;x.fillRect(bx,372-h+(L?0:20),bw-2,h+80);if(L)for(let w=0;w<h/20-1;w++)for(let k=0;k<2;k++)if((id*7+w*3+k*5+(f>>6))%5<2){x.fillStyle='#ffd25a';x.fillRect(bx+10+k*20,372-h+10+w*20,8,10)}}}
+ for(let i=0;i<14;i++){const vx=(i*131+f*.3)%W,vy=60+((i*53)%200)+Math.sin(f/40+i)*14;x.globalAlpha=.55;circ(vx,vy,5+i%3*3,'#ff6a55');x.globalAlpha=1;circ(vx-1,vy-1,1.6,'#fff')}
+ x.fillStyle='#0d0a1e';x.fillRect(260,372,280,80);x.fillStyle='#23305a';x.fillRect(260,372,280,8);
+ x.save();x.translate(400,372+Math.sin(f/20)*2);x.scale(2.2,2.2);scarf(f,-9,-22);vaci(-13,-38,1);x.restore();
+ x.save();x.translate(500,300+Math.sin(f/18)*6);x.rotate(Math.sin(f/22)*.12);x.shadowColor='#7fffd4';x.shadowBlur=22;x.fillStyle='#fff';x.beginPath();x.roundRect(-26,-18,52,36,5);x.fill();x.shadowBlur=0;x.fillStyle='#ff6b57';x.fillRect(-26,-18,52,8);x.fillStyle=INK;x.fillRect(-17,-3,34,3);x.fillRect(-17,4,24,3);x.restore();
+ x.save();x.translate(W/2,34+Math.sin(f/30)*3);x.textAlign='center';x.font='800 66px '+F;x.lineJoin='round';x.lineWidth=12;x.strokeStyle='#0f2a3a';x.strokeText('VACINAVENTURA',0,0);const gg=x.createLinearGradient(0,0,0,70);gg.addColorStop(0,'#ff8a6b');gg.addColorStop(1,'#ffd23a');x.shadowColor='#ff6b57';x.shadowBlur=24;x.fillStyle=gg;x.fillText('VACINAVENTURA',0,0);x.shadowBlur=0;x.font='500 20px '+F;x.fillStyle='#bfe9e4';x.fillText('Uma aventura pela vacinação',0,76);x.restore();
+ const pu=1+Math.sin(f/15)*.04;x.save();x.translate(W/2,190);x.scale(pu,pu);x.shadowColor='#ff6b57';x.shadowBlur=20;x.fillStyle='#ff6b57';x.beginPath();x.roundRect(-150,-26,300,52,26);x.fill();x.shadowBlur=0;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='800 24px '+F;x.fillText('▶  Toque para começar',0,1);x.restore();
+ x.textBaseline='top';x.textAlign='center';x.fillStyle='#bfe9e4';x.font='500 15px '+F;x.fillText('ou pressione Enter',W/2,224);x.fillStyle='#9fb4d4';x.fillText('🔊 Com som: música e narração em português',W/2,418);x.textAlign='left'}
+function drawGate(){x.fillStyle='#050a1a';x.fillRect(0,0,W,H);x.textBaseline='top';x.textAlign='center';x.fillStyle='#ff6b57';x.font='800 64px '+F;x.fillText('VACINAVENTURA',W/2,120);x.fillStyle='#fff';x.font='500 20px '+F;if(Math.floor(t/30)%2)x.fillText('Toque ou pressione Enter para começar',W/2,230);x.fillStyle='#8aa';x.font='500 15px '+F;x.fillText('Com som: música e narração em português',W/2,290);x.textAlign='left'}
+const CH2=[[-15,[-3,0,4,9]],[-19,[-7,0,5,9]],[-12,[0,4,7,12]],[-17,[-5,2,7,11]]];
+let iS=0,iN=0,nb;
+function kick(t0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t0);o.frequency.exponentialRampToValueAtTime(40,t0+.12);g.gain.setValueAtTime(.16,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.15);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.16)}
+function snare(t0){if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=nb;g.gain.setValueAtTime(.05,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.12);s.connect(g);g.connect(ac.destination);s.start(t0);s.stop(t0+.15)}
+function imusic(){if(mute||st!='intro'){iN=0;return}
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();
+  const n=ac.currentTime,dur=60/128/2,fq=o=>261.63*Math.pow(2,o/12);if(iN<n)iN=n+.05;
+  while(iN<n+.3){const k=iS%8,bar=Math.floor(iS/8)%4,b=CH2[bar][0],ch=CH2[bar][1];
+   if(k==0)note(fq(b),iN,dur*7.5,'sawtooth',.03);
+   if(it>300){note(fq(ch[[0,1,2,3,2,1,2,3][k]]),iN,dur*.9,'square',.018);if(k%4==0)kick(iN);if(k%4==2)snare(iN)}
+   if(it>640&&k==0)note(fq(ch[2]+12),iN,dur*7,'triangle',.035);
+   iS++;iN+=dur}}catch(e){}}
+setInterval(imusic,100);
+function warpC(q){K.l=K.r=K.j=0;p.vx=0;snd(300,.5,'square',90);tr={t:0,src:q,up:1,dst:null,fn:()=>{MS={P,V,A,I,S,R,LD,PI,cps,goal,LW,cp,e:{x:q.x-23,y:46,w:46,h:0,ceil:1}};q.used=1;buildBonus();tr.dst=PI[0];p.x=PI[0].x+14;p.y=PI[0].y-p.h;msg='Sala secreta! Pegue os anticorpos e ache a saída';mt=160;p.vx=p.vy=0;cam=Math.max(0,Math.min(LW-W+60,p.x-W/2+13));burst(p.x+13,p.y,'#46c27a',16)}}}
+function bust(id,cx,cy,s,f){x.save();x.translate(cx,cy);x.scale(s,s);x.lineWidth=2.5;x.strokeStyle='#1a1a2a';x.lineJoin='round';const vi=id=='virus',sk={soro:'#f6d2b8',pico:'#b9794d',dose:'#e8b992',titer:'#f3d6bf',virus:'#7ed36a'}[id],cl={soro:'#fff',pico:'#ff9d2e',dose:'#2f5fa8',titer:'#cfe8d6',virus:'#5b2f8f'}[id];
+ if(vi){x.fillStyle='#7a1f3a';x.beginPath();x.moveTo(-72,90);x.lineTo(-52,20);x.lineTo(52,20);x.lineTo(72,90);x.fill();x.stroke()}
+ x.fillStyle=cl;x.beginPath();x.moveTo(-60,90);x.quadraticCurveTo(-60,40,-30,34);x.lineTo(30,34);x.quadraticCurveTo(60,40,60,90);x.closePath();x.fill();x.stroke();
+ x.fillStyle=sk;x.fillRect(-9,22,18,18);
+ if(vi)for(let i=0;i<12;i++){const a=i*Math.PI/6+f/120;x.fillStyle='#c4ff6a';x.beginPath();x.arc(Math.cos(a)*43,-6+Math.sin(a)*47,6,0,7);x.fill();x.stroke()}
+ x.fillStyle=sk;x.beginPath();x.ellipse(0,-6,32,36,0,0,7);x.fill();x.stroke();
+ if(id=='soro'){x.fillStyle='#f2c94c';x.beginPath();x.ellipse(0,-14,35,30,0,Math.PI,0);x.fill();x.stroke();x.beginPath();x.arc(0,-52,11,0,7);x.fill();x.stroke();x.fillStyle='#ddd';x.beginPath();x.arc(0,-30,7,0,7);x.fill();x.stroke();x.beginPath();x.arc(0,60,22,.2,Math.PI-.2);x.stroke();x.fillStyle='#e0364a';x.fillRect(-4,66,8,22);x.fillRect(-11,73,22,8)}
+ if(id=='pico'){x.fillStyle='#e8503a';x.beginPath();x.ellipse(0,-26,34,18,0,Math.PI,0);x.fill();x.stroke();x.fillRect(-6,-28,46,7);x.fillStyle='#fff';x.fillRect(-48,50,12,40);x.fillRect(36,50,12,40)}
+ if(id=='dose'){x.fillStyle='#244a8a';x.beginPath();x.ellipse(0,-30,33,13,0,Math.PI,0);x.fill();x.stroke();x.fillRect(-37,-32,74,10);x.strokeRect(-37,-32,74,10);circ(0,-27,5,'#ffd23a');x.fillStyle='#ffd23a';x.fillRect(-56,38,16,8);x.fillRect(40,38,16,8)}
+ if(id=='titer'){circ(-35,-6,10,'#e8e8e8');circ(35,-6,10,'#e8e8e8');x.fillStyle='#eee';x.beginPath();x.ellipse(0,24,20,14,0,0,Math.PI);x.fill();x.stroke()}
+ if(vi){x.fillStyle='#ff2a2a';for(const d of[-1,1]){x.beginPath();x.moveTo(d*5,-6);x.lineTo(d*20,-12);x.lineTo(d*18,0);x.closePath();x.fill();x.stroke()}x.beginPath();x.moveTo(-24,-20);x.lineTo(-6,-12);x.moveTo(24,-20);x.lineTo(6,-12);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(0,10,14,0,Math.PI);x.fill();x.stroke()}
+ else{x.fillStyle='#fff';for(const d of[-1,1]){x.beginPath();x.ellipse(d*12,-6,7,8,0,0,7);x.fill();x.stroke();circ(d*12+Math.sin(f/20)*1.5,-5,3.4,'#111');x.fillStyle='#fff'}
+  if(id=='titer'){for(const d of[-1,1]){x.fillStyle='rgba(170,225,255,.45)';x.beginPath();x.arc(d*12,-6,12,0,7);x.fill();x.stroke()}}
+  if(id=='dose'){x.fillStyle='#5a3a22';for(const d of[-1,1]){x.beginPath();x.ellipse(d*10,12,12,5,d*.25,0,7);x.fill()}}
+  else{x.beginPath();x.arc(0,10,10,.2,Math.PI-.2);x.stroke()}}
+ x.restore()}
+function bossCard(i,l,f){const ks=['sar','gri','pol','cov','hep','men','hpv'];i=Math.min(i,6);const k=ks[i],d=D[k],a=Math.max(0,(12-l)*40);
+ const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#10101c');g.addColorStop(1,'#26203a');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle=d.col;x.globalAlpha=.25;for(let q=-2;q<12;q++){const o=q*90+(f%90);x.beginPath();x.moveTo(o,0);x.lineTo(o+45,0);x.lineTo(o-60,H);x.lineTo(o-105,H);x.fill()}x.globalAlpha=1;
+ x.save();x.translate(-a,0);x.rotate(-.04);x.fillStyle='#fff';x.fillRect(64,70,302,282);x.save();x.beginPath();x.rect(70,76,290,270);x.clip();x.fillStyle='#1b2540';x.fillRect(70,76,290,270);x.fillStyle=d.col;x.globalAlpha=.35;x.fillRect(70,76,290,270);x.globalAlpha=1;
+ x.translate(215,215);x.scale(6,6);x.translate(-5000,-300);dis({k,x:5000,y:300,d:1});x.restore();x.restore();
+ x.save();x.translate(a,0);x.textAlign='left';x.fillStyle='#e0364a';x.fillRect(400,80,92,26);x.fillStyle='#fff';x.font='800 18px '+F;x.fillText('CHEFE '+(i+1),410,82);
+ x.font='800 54px '+F;x.lineJoin='round';x.lineWidth=8;x.strokeStyle='#000';x.fillStyle='#fff';x.strokeText(d.n.toUpperCase(),400,116);x.fillText(d.n.toUpperCase(),400,116);
+ x.font='500 22px '+F;x.fillStyle=d.col;x.fillText('Fase '+(i+1)+': '+LV[i].n,400,190);x.fillStyle='#fff';x.fillText('Vacina: '+d.v,400,222);
+ x.fillStyle='rgba(255,255,255,.7)';x.font='500 16px '+F;x.fillText('Só cai com a vacina certa!',400,260);x.restore();
+ if(l<5){x.fillStyle='rgba(255,255,255,'+(1-l/5)+')';x.fillRect(0,0,W,H)}}
+const ITX2=[[20,'Imunópolis, ano 2026.'],[170,'Uma carteira de vacinação protege cada habitante.'],[320,'Mas o Dr. Virulento libertou as doenças!'],[500,'A Vaci, enfermeira-guerreira, corre para a batalha.'],[660,'Seus aliados contam com ela para salvar a cidade.'],[840,'Ela guarda a última dose da Carteira original.'],[1040,'Doenças e chefes bloqueiam o caminho...'],[1240,'Imunópolis precisa de uma heroína.'],[1420,'Vamos vacinar o mundo!']];
+function drawIntro2(){const f=it,T=[0,150,300,480,640,820,1020,1930,2110,2310],sc=T.findIndex((v,i)=>f>=v&&(i==9||f<T[i+1])),l=f-T[sc];x.textBaseline='top';x.textAlign='left';
+ x.fillStyle='#000';x.fillRect(0,0,W,H);
+ if(sc==0){x.fillStyle='#4a3420';x.fillRect(0,0,W,H);for(let i=0;i<90;i++){x.fillStyle='rgba(255,230,170,'+(.05+.12*((i*7+f)%5)/5)+')';x.fillRect(((i*97+f*9)%(W+200))-100,(i*41)%H,120+(i%5)*40,2)}
+  x.globalAlpha=Math.min(1,l/120);x.fillStyle='#d8c27a';x.beginPath();x.roundRect(330,90,140,230,16);x.fill();x.fillStyle='#ff6b57';x.fillRect(330,90,140,34);x.fillStyle='#8a6d33';x.fillRect(350,150,100,8);x.fillRect(350,172,70,8);x.globalAlpha=1}
+ else if(sc==1){x.fillStyle='#021a0e';x.fillRect(0,0,W,H);x.strokeStyle='rgba(60,255,140,.15)';x.lineWidth=1;for(let i=0;i<W;i+=30){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=30){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+  x.strokeStyle='#3dff8c';x.lineWidth=2;x.strokeRect(300,50,200,330);x.strokeRect(70,90,160,90);x.strokeRect(570,150,170,120);vaciWire(366,120+Math.sin(f/10)*3);
+  x.fillStyle='#3dff8c';x.font='500 13px monospace';['VACI-01 ENFERMEIRA-GUERREIRA','IMUNIDADE ... 100%','CARTEIRA: ORIGINAL','AMEACA: DR. VIRULENTO','STATUS: PRONTA'].forEach((q,i)=>x.fillText(q.slice(0,Math.max(0,(l-i*20)/1.5|0)),78,100+i*16));x.fillRect(300,50+(l*4)%330,200,2)}
+ else if(sc==2){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7a3b5e');g.addColorStop(1,'#d9a0b8');x.fillStyle=g;x.fillRect(0,0,W,H);x.save();x.translate(400,225);x.rotate(-.12);x.scale(1+l/900,1+l/900);x.translate(-400,-225);
+  streaks('rgba(255,255,255,.35)',f,0,H);bust('virus',560,200,2.4,f);mon(250,300,70,'#fde',f,'rgba(60,20,50,.4)');mon(120,160,45,'#fde',f,'rgba(60,20,50,.4)');x.restore();nameCard('DR. VIRULENTO',l)}
+ else if(sc==3){x.fillStyle='#2a7fd0';x.fillRect(0,0,400,H);x.fillStyle='#dfe9f5';x.fillRect(400,0,400,H);streaks('rgba(255,255,255,.6)',f,0,H);
+  for(let i=0;i<3;i++){const y=40+i*110;x.fillStyle='#fff';x.beginPath();x.roundRect(100,y,200,90,26);x.fill();x.fillStyle='#ff6b57';x.fillRect(100,y+8,200,20);eyes(200,y+55,36,f)}
+  x.save();x.translate(600,330);x.rotate(-.1);x.scale(3,3);vaci(-13,-38,1);scarf(f,-9,-22);x.restore()}
+ else if(sc==4){const cs=['#f7c9a0','#f4a7b9','#a8c8e8','#b9e0b0'],nm=['Dra. Soro','Agente Pico','Cap. Dose','Prof. Titer'],hc=['#e8d44a','#444','#667','#2a7a4a'];
+  if(l<110){for(let i=0;i<4;i++){const px=(i%2)*400,py=(i>>1)*225;x.fillStyle=cs[i];x.fillRect(px,py,400,225);x.save();x.beginPath();x.rect(px,py,400,225);x.clip();bust(['soro','pico','dose','titer'][i],px+200,py+100,1.35,f);x.restore();x.fillStyle='#000';x.font='800 20px '+F;x.fillText(nm[i],px+16,py+50)}}
+  else{x.fillStyle='#f9c590';x.fillRect(0,0,W,H);x.save();x.translate(400,80);x.scale(6,6);vaci(-13,0,1);x.restore();x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.roundRect(520,210,56,86,22);x.fill();x.stroke()}}
+ else if(sc==5){x.fillStyle='#f4f0e6';x.fillRect(0,150,W,150);x.fillStyle='#ff4a14';x.beginPath();x.moveTo(0,300);x.quadraticCurveTo(200,160,360,150);x.lineTo(0,150);x.fill();
+  streaks('#111',f,150,300);eyes(560,225,60,f);
+  if(l>90){x.fillStyle='rgba(60,255,140,.9)';x.font='500 12px monospace';for(let i=0;i<14;i++)x.fillText('IMUNIDADE '+((f*7+i*13)%999)+' // DOSE '+(i*17%99),20,160+i*10)}
+  if(l>120){for(let i=0;i<6;i++){x.globalAlpha=.9-i*.15;vaci(80+(l-120)*7-i*40,235,1)}x.globalAlpha=1}}
+ else if(sc==6){const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#c0455c');g.addColorStop(1,'#6a3f9a');x.fillStyle=g;x.fillRect(0,0,W,H);bossCard(Math.floor(l/130),l%130,f)}
+ else if(sc==7){x.fillStyle='#0a1a9a';x.fillRect(0,0,W,H);x.fillStyle='#4aa3e6';x.fillRect(0,130,W,170);
+  if(l<90){x.fillStyle='#ff6b57';x.beginPath();x.moveTo(0,260);for(let i=0;i<=8;i++)x.quadraticCurveTo(i*50+25,190+Math.sin(f/6+i)*30,i*50+50,260);x.lineTo(0,300);x.fill()}
+  else{for(let i=0;i<22;i++){const h=60+(i*53)%100;x.fillStyle='#2a6fb0';x.fillRect(i*38,300-h,26,h);x.fillStyle='#bfe6ff';for(let k=0;k<h/16;k++)x.fillRect(i*38+5,300-h+6+k*16,5,6)}x.fillStyle='#17304f';x.beginPath();x.arc(700,300,80,Math.PI,0);x.fill()}}
+ else if(sc==8){x.fillStyle='#0a1a9a';x.fillRect(0,0,W,H);x.fillStyle='#19a4c8';x.fillRect(250,0,300,H);streaks('rgba(255,255,255,.35)',f,0,H);x.save();x.translate(400,70);x.scale(5.5,5.5);vaci(-13,0,1);x.restore()}
+ else{x.fillStyle='#fff';x.fillRect(0,0,W,H);const k=Math.min(1,l/20);x.save();x.translate(W/2,190);x.rotate(-.05);x.scale(k,k);x.transform(1,0,-.2,1,0,0);x.textAlign='center';x.textBaseline='middle';x.font='800 84px '+F;const gg=x.createLinearGradient(0,-40,0,40);gg.addColorStop(0,'#6a4cc8');gg.addColorStop(1,'#ffd23a');x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#111';x.strokeText('VACINAVENTURA',0,0);x.lineWidth=6;x.strokeStyle='#fff';x.strokeText('VACINAVENTURA',0,0);x.fillStyle=gg;x.fillText('VACINAVENTURA',0,0);x.restore();x.textBaseline='top';x.textAlign='left';
+  if(l>230){x.fillStyle='rgba(0,0,0,'+Math.min(.85,(l-230)/60)+')';x.fillRect(0,0,W,H)}}
+ if(l<6&&sc>0){x.fillStyle='rgba(255,255,255,'+(1-l/6)+')';x.fillRect(0,0,W,H)}
+ if(sc<9){x.fillStyle='#000';x.fillRect(0,0,W,46);x.fillRect(0,H-86,W,86);let ln=null;for(const q of ITX3)if(f>=q[0])ln=q;x.font='500 20px '+F;x.fillStyle='#fff';if(ln){const wd=x.measureText(ln[1]).width;x.fillText(ln[1].slice(0,Math.floor((f-ln[0])/2)),W/2-wd/2,H-62)}}
+ else if(f>2410&&Math.floor(f/30)%2){x.font='800 22px '+F;x.fillStyle='#222';x.textAlign='center';x.fillText('Enter ou toque para começar',W/2,H-60);x.textAlign='left'}
+ x.font='500 14px '+F;x.fillStyle='#8aa';x.textAlign='right';x.fillText('Enter para pular',W-14,14);x.textAlign='left'}
 const ITXT=[[40,'Imunópolis, ano 2026.'],[130,'A cidade vive em paz, protegida pela Carteira de Vacinação.'],[460,'Mas o Dr. Virulento apagou todas as carteiras...'],[650,'...e libertou as doenças sobre a cidade!'],[940,'Restou uma esperança: a Vaci, enfermeira-guerreira.'],[1120,'Ela guarda a última dose da Carteira original.']];
 function drawIntro(){const f=it,sc=f<420?0:f<900?1:2;x.textBaseline='top';x.textAlign='left';
  const red=sc==0?0:sc==1?Math.min(1,(f-420)/60)*(.65+.35*Math.sin(f/6)):.4;
