@@ -20,7 +20,9 @@ canvas{width:100%;max-width:900px;aspect-ratio:16/9;border-radius:18px;backgroun
 .pad .sm{min-width:48px;height:44px;font-size:1.1rem;opacity:.85}
 .pad button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 p{margin:0;max-width:60ch;text-align:center;font-size:.85rem}
-.pad>div:nth-child(3){order:0}.pad>div:nth-child(2){order:1}.pad>div:first-child{order:2}
+.pad>div:first-child{order:0}
+.pad>div:nth-child(2){order:1}
+.pad>div:nth-child(3){order:2}
 .rot{display:none}
 @media (orientation:portrait) and (max-width:640px){.rot{display:block}}
 @media (max-width:640px){.pad{justify-content:center}.pad>div:nth-child(2){order:-1;width:100%;justify-content:center}.pad>div:first-child{margin-left:auto}.pad>div:nth-child(3){margin-right:auto}}
