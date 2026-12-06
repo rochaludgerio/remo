@@ -77,7 +77,7 @@ p{margin:0;max-width:900px;text-align:center;font-size:.92rem;line-height:1.55;p
 </style>
 </head>
 <body>
-<div id="pw" hidden role="dialog" aria-modal="true" aria-label="Senha de progresso"><form id="pwf" autocomplete="off"><h2>🔑 Senha de progresso</h2><div id="pwc"><p>Sua senha desta fase. Anote para continuar depois:</p><div class="cd" id="pwv">------</div><button type="button" id="pwcp" class="sc">Copiar senha</button></div><p>Tem uma senha? Digite para continuar:</p><input id="pwi" type="text" placeholder="ABC-DEF" aria-label="Senha" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><div class="er" id="pwe" role="alert"></div><button type="submit">Carregar</button><button type="button" id="pwx" class="sc">Fechar</button></form></div>
+<div id="pw" hidden role="dialog" aria-modal="true" aria-label="Senha de progresso"><form id="pwf" autocomplete="off"><h2>🔑 Senha de progresso</h2><div id="pwc"><p>Sua senha desta fase. Anote para continuar depois:</p><div class="cd" id="pwv">------</div><button type="button" id="pwcp" class="sc">Copiar senha</button></div><p>Tem uma senha? Digite para continuar:</p><input id="pwi" type="text" placeholder="VACI1" aria-label="Senha" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><div class="er" id="pwe" role="alert"></div><button type="submit">Carregar</button><button type="button" id="pwx" class="sc">Fechar</button></form></div>
 <h1>Vacinaventura</h1>
 <canvas id="g" aria-label="Jogo de plataforma: a Vaci usa vacinas como upgrades para derrotar doenças"></canvas>
 <div class="pad">
@@ -110,7 +110,7 @@ const LV=[{n:'Infância',nw:['sar'],mx:['sar']},{n:'Inverno',nw:['gri'],mx:['gri
 {n:'Hepatite B',nw:['hep'],mx:['hep','cov','gri','pol','feb','sar']},
 {n:'Escola',nw:['tet','men'],mx:['tet','men','hep','cov','gri','pol','feb','sar']},
 {n:'Adolescência',nw:['hpv'],mx:['hpv','tet','men','hep','cov','gri','pol','feb']},
-{n:'Imunidade total',nw:[],mx:['hpv','tet','men','hep','cov','gri','pol','feb','sar']}];
+{n:'Vaci',nw:[],mx:['hpv','tet','men','hep','cov','gri','pol','feb','sar']}];
 const LC=[
 {gp:.9,sl:.9,pm:.4,ro:0,rk:[0],s0:.5,sp:0,bl:0,vn:.4,fl:0,ec:0,tip:'Tome a vacina para liberar os upgrades!'},
 {gp:1,sl:1,pm:.6,ro:.4,rk:[1],s0:.9,sp:0,bl:.4,vn:.5,fl:0,ec:0,tip:'Neve! Plataformas deslizantes.'},
@@ -119,7 +119,7 @@ const LC=[
 {gp:.95,sl:1.2,pm:.8,ro:.7,rk:[1,2],s0:.6,sp:.3,bl:.3,vn:.7,fl:0,ec:-1,tip:'Trechos longos e plataformas em movimento.'},
 {gp:1,sl:.85,pm:.9,ro:.6,rk:[0,1,2],s0:1,sp:.6,bl:.9,vn:.5,fl:.6,ec:0,tip:'Escola! Espinhos que somem e voltam.'},
 {gp:1.1,sl:1,pm:.5,ro:.8,rk:[0,1],s0:1,sp:.9,bl:.8,vn:.4,fl:.8,ec:0,tip:'Plataformas giram. Atenção!'},
-{gp:1.1,sl:1.2,pm:.9,ro:.9,rk:[0,1,2],s0:1,sp:.9,bl:.9,vn:.8,fl:1,ec:0,tip:'Imunidade total! Tudo junto. Vá com tudo!'}],
+{gp:1.1,sl:1.2,pm:.9,ro:.9,rk:[0,1,2],s0:1,sp:.9,bl:.9,vn:.8,fl:1,ec:0,tip:'Fase final: Vaci! Enfrente o Dr. Virulento!'}],
 TB={s0:'#2b4a6f',s1:'#4d6f95',g:'#2b4a6f',f:'#3a6b94',gr:'#5fd09a',g2:'#4fb286',bg:'rgba(255,107,87,.18)',dk:0},
 TH=[{s0:'#bfe9e4',s1:'#eefaf7',g:'#2b4a6f',f:'#3a6b94',gr:'#5fd09a',g2:'#4fb286',bg:'rgba(255,107,87,.18)',dk:0},
 {s0:'#cfe3f5',s1:'#f4f9ff',g:'#5a7894',f:'#7a9bb8',gr:'#ffffff',g2:'#dbe9f5',bg:'#fff',dk:1},
@@ -768,7 +768,7 @@ function overlay(){x.fillStyle='rgba(15,76,76,.86)';x.fillRect(0,0,W,H);x.textAl
  let T,L;
  if(st=='start'){T='Vacinaventura';L=['Você é a Vaci. Cada doença só é vencida','com a vacina certa: pegue as vacinas,','ganhe upgrades e chegue à carteira de vacinação.','Sem a vacina, o vírus machuca você!','',best?'Recorde: '+best+' anticorpos':'','Tem uma senha? Toque em 🔑 ou aperte K','Enter ou toque para começar']}
  else if(st=='lose'){T='Quase lá!';L=['As doenças venceram esta rodada.','Você volta do último ponto de vacinação.','','Enter ou toque para tentar de novo']}
- else if(st=='lvl'){T='Fase concluída!';L=[];LV[lv].nw.forEach(k=>L.push(D[k].v+' = imunidade permanente',D[k].f));L.push('Upgrades resetam a cada fase; a imunidade fica.','Senha da próxima fase: '+encPw(lv+1,have,got),'Enter ou toque para a próxima fase')}
+ else if(st=='lvl'){T='Fase concluída!';L=[];LV[lv].nw.forEach(k=>L.push(D[k].v+' = imunidade permanente',D[k].f));L.push('Upgrades resetam a cada fase; a imunidade fica.','Senha da próxima fase: '+encPw(lv+1),'Enter ou toque para a próxima fase')}
  else{T='Imunizado!';L=['O Dr. Virulento caiu e Imunópolis está salva!','Todas as doenças foram derrotadas.','Anticorpos coletados: '+got+(got>=best?' (novo recorde!)':' (recorde: '+best+')'),'Vacinas protegem você e quem está perto.','Mantenha a sua carteira em dia no posto de saúde.','','Enter ou toque para jogar de novo']}
  x.font='800 52px '+F;x.fillText(T,W/2,50);x.font='500 20px '+F;L.forEach((q,i)=>x.fillText(q,W/2,130+i*30));x.textAlign='left'}
 /* ===== ENCERRAMENTO ANIMADO ===== */
@@ -927,18 +927,18 @@ function endP(l){
  const vx=60+cl01((l-40)/336)*640;x.save();x.translate(vx,448);x.scale(1.9,1.9);const fc=l<376?1:0;vaci(-13,-38-Math.abs(Math.sin(l/9))*(l>=500?5:0),fc||1);
  x.fillStyle='#e6b800';x.fillRect(14,-12,12,4);circ(28,-10,4,'#e6b800');x.restore();
  ttl('Os chefes das doenças foram presos!',fd(l,10,370),26,'#fff');ttl('E o Dr. Virulento também!',fd(l,380,590),28,'#ffd66b')}
-/* ===== CENA "OS ANTI-VAC APARECEM" (após 2 chefes · homenagem a Mega Man X2) ===== */
+/* ===== CENA "OS ANTI VACI APARECEM" (após 2 chefes · homenagem a Mega Man X2) ===== */
 const CC={'VACI':'#ff9b8a','DRA. SORO':'#3ee0ff','AGENTE PICO':'#ffae42','CAP. DOSE':'#6aa8ff','PROF. TITER':'#7be0a0','BOATO':'#7fe9ff','FAKE':'#ff8fd0','VIRULENTO':'#b5f23d','TODOS':'#ffffff'};
 const ln=(sc,who,t)=>({sc,who,col:CC[who],t});
 const CUTS={
  1:[ln(0,'BOATO','Esta é a líder deles.'),ln(0,'FAKE','Quem a subestimou agora se arrepende.'),ln(0,'VIRULENTO','Ela é forte, mas não enxerga o que acontece ao redor.'),ln(0,'BOATO','Os nossos boatos vão correr mais rápido do que qualquer vacina.'),ln(0,'FAKE','Sim. Como estão os planos, doutor?'),ln(0,'VIRULENTO','Muito bem. Mas ela já derrotou dois dos nossos chefes...'),ln(0,'VIRULENTO','Chegou a hora de espalhar a desinformação por Imunópolis!'),
-  ln(1,'VACI','Dra. Soro! O que aconteceu?!'),ln(1,'DRA. SORO','Um grupo que se chama Anti-Vac acaba de entrar em contato...'),ln(1,'DRA. SORO','Eles espalham boatos e mentiras sobre as vacinas pela cidade.'),ln(1,'VACI','Então não basta derrotar as doenças. Vou proteger a verdade também!'),ln(1,'DRA. SORO','Isso! Informação certa é a nossa melhor vacina. Boa sorte, Vaci!')],
- 2:[ln(2,'AGENTE PICO','Vaci! Acabei de voltar da visita casa a casa.'),ln(2,'VACI','Agente Pico! Como estão as famílias?'),ln(2,'AGENTE PICO','Muitas já estão com a caderneta em dia. Mas os boatos dos Anti-Vac assustaram alguns vizinhos.'),ln(2,'VACI','E o que eles andam dizendo?'),ln(2,'AGENTE PICO','Que vacina faz mal. Mas as vacinas do SUS são testadas, seguras e gratuitas!'),ln(2,'VACI','Então vamos conversar com todo mundo, com paciência e com a verdade.'),ln(2,'AGENTE PICO','Isso! Eu sigo batendo de porta em porta. Cuide-se, Vaci!')],
+  ln(1,'VACI','Dra. Soro! O que aconteceu?!'),ln(1,'DRA. SORO','Um grupo que se chama Anti Vaci acaba de entrar em contato...'),ln(1,'DRA. SORO','Eles espalham boatos e mentiras sobre as vacinas pela cidade.'),ln(1,'VACI','Então não basta derrotar as doenças. Vou proteger a verdade também!'),ln(1,'DRA. SORO','Isso! Informação certa é a nossa melhor vacina. Boa sorte, Vaci!')],
+ 2:[ln(2,'AGENTE PICO','Vaci! Acabei de voltar da visita casa a casa.'),ln(2,'VACI','Agente Pico! Como estão as famílias?'),ln(2,'AGENTE PICO','Muitas já estão com a caderneta em dia. Mas os boatos dos Anti Vaci assustaram alguns vizinhos.'),ln(2,'VACI','E o que eles andam dizendo?'),ln(2,'AGENTE PICO','Que vacina faz mal. Mas as vacinas do SUS são testadas, seguras e gratuitas!'),ln(2,'VACI','Então vamos conversar com todo mundo, com paciência e com a verdade.'),ln(2,'AGENTE PICO','Isso! Eu sigo batendo de porta em porta. Cuide-se, Vaci!')],
  3:[ln(3,'PROF. TITER','Vaci! Acabei de analisar a sua amostra de anticorpos.'),ln(3,'VACI','E então, Professor Titer?'),ln(3,'PROF. TITER','Cada vacina ensina o corpo a reconhecer um vírus sem precisar adoecer.'),ln(3,'PROF. TITER','Depois disso, os anticorpos e as células de memória ficam de guarda.'),ln(3,'VACI','Por isso cada vacina me deixa mais forte!'),ln(3,'PROF. TITER','Exato! E quando muita gente se vacina, protege até quem não pode se vacinar.'),ln(3,'PROF. TITER','Isso se chama proteção coletiva. Vacinar é cuidar de todo mundo!')],
  4:[ln(4,'BOATO','Doutor! A Vaci derrotou a Hepatite B!'),ln(4,'FAKE','Calma! Os meus boatos já chegaram a três bairros.'),ln(4,'VIRULENTO','Três bairros? Eu quero a cidade INTEIRA!'),ln(4,'BOATO','Mas o povo está checando as notícias com o posto de saúde...'),ln(4,'FAKE','Que ideia absurda! Assim eu não ganho nenhum seguidor!'),ln(4,'VIRULENTO','Chega de desculpas! Quero mais boatos e mais barulho!'),ln(4,'BOATO','Sim, chefe! Mais barulho!')],
  5:[ln(5,'CAP. DOSE','Equipe, atenção! A Vaci chegou ao último setor.'),ln(5,'DRA. SORO','Os boatos perdem a força quando todo mundo confere a fonte.'),ln(5,'AGENTE PICO','As famílias estão levando a caderneta para o posto!'),ln(5,'PROF. TITER','Os exames mostram a cidade cada vez mais protegida.'),ln(5,'VACI','Obrigada, pessoal! Sem vocês eu não teria chegado até aqui.'),ln(5,'CAP. DOSE','Vacinar é trabalho em equipe. Vamos acabar com o Dr. Virulento!'),ln(5,'TODOS','Por Imunópolis!')],
  6:[ln(6,'VIRULENTO','Sete chefes derrotados... SETE!'),ln(6,'VIRULENTO','Aquela pestinha da Vaci estragou todos os meus planos!'),ln(6,'VIRULENTO','Chega de ajudantes. Eu mesmo vou acabar com ela!'),ln(6,'VIRULENTO','A fase final é MINHA! Hahahaha!')]};
-const CUTT={1:'Os Anti-Vac aparecem',2:'Agente Pico traz notícias',3:'Prof. Titer explica',4:'Confusão no covil',5:'A equipe se reúne',6:'O Dr. Virulento perde a paciência'};
+const CUTT={1:'Os Anti Vaci aparecem',2:'Agente Pico traz notícias',3:'Prof. Titer explica',4:'Confusão no covil',5:'A equipe se reúne',6:'O Dr. Virulento perde a paciência'};
 let CUT=CUTS[1],cuK=1;
 let cuI=0,cuC=0,cuT=0,cuR=0,cuD=0,cuS=0,cuN=0;
 const pxc=document.createElement('canvas');pxc.width=320;pxc.height=128;const pxx=pxc.getContext('2d');
@@ -1102,37 +1102,70 @@ function portrait(who,col,f){x.save();x.beginPath();x.roundRect(28,342,82,82,10)
  else{x.fillStyle='#08070f';x.beginPath();x.moveTo(34,424);x.quadraticCurveTo(36,396,69,392);x.quadraticCurveTo(102,396,104,424);x.fill();if(who=='VIRULENTO'){x.beginPath();x.ellipse(69,375,22,20,0,0,7);x.fill();for(const d of[-1,1]){x.beginPath();x.moveTo(69+d*2,388);x.bezierCurveTo(69+d*18,384,69+d*34,390,69+d*37,376);x.bezierCurveTo(69+d*38,392,69+d*28,398,69+d*14,396);x.fill()}}else if(who=='BOATO'){x.beginPath();x.arc(69,376,17,0,7);x.fill();x.fillRect(48,358,42,5);x.fillRect(55,350,28,9)}else{x.beginPath();x.arc(69,377,17,0,7);x.fill();x.beginPath();x.arc(80,356,9,0,7);x.fill()}
   if(f%150>10){x.fillStyle=col;const ey=who=='VIRULENTO'?371:374;x.fillRect(who=='VIRULENTO'?58:60,ey,8,4);x.fillRect(who=='VIRULENTO'?72:73,ey,8,4)}}
  x.restore();x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.roundRect(28,342,82,82,10);x.stroke()}
-function drawCut(){x.textBaseline='top';x.textAlign='left';x.globalAlpha=1;const L=CUT[Math.min(cuI,CUT.length-1)];
- x.fillStyle='#000';x.fillRect(0,0,W,H);x.save();x.beginPath();x.rect(0,0,W,320);x.clip();const z=1.02+.015*Math.sin(cuT/160);x.translate(W/2,160);x.scale(z,z);x.translate(-W/2,-160);[cutLair,cutLab,cutField,cutTiter,cutEnemies,cutTeam,cutTower][L.sc](cuT,L.who);x.restore();pixelate();
- x.fillStyle='rgba(0,0,0,.12)';for(let y=0;y<320;y+=4)x.fillRect(0,y,W,1);
- const vg=x.createRadialGradient(W/2,160,150,W/2,160,470);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=vg;x.fillRect(0,0,W,320);
- if(cuI==0)ttl(CUTT[cuK],fd(cuT,20,170),30,28,'#ffd66b');
- if(cuR>0){x.fillStyle='rgba(0,0,0,'+Math.min(1,cuR/30)+')';x.fillRect(0,0,W,320);if(cuR>30){x.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<10;i++)x.fillRect(0,((cuT*37+i*61)%320),W,2)}}
- x.fillStyle='#000';x.fillRect(0,320,W,130);
- const bx=14,by=328,bw=W-28,bh=100;x.fillStyle='#06070f';x.beginPath();x.roundRect(bx,by,bw,bh,12);x.fill();x.save();x.globalAlpha=.9;x.strokeStyle=L.col;x.lineWidth=3;x.stroke();x.restore();
+function drawCut(){
+ x.textBaseline='top';x.textAlign='left';x.globalAlpha=1;
+ const L=CUT[Math.min(cuI,CUT.length-1)],prev=CUT[Math.max(0,cuI-1)];
+ const pulse=.5+.5*Math.sin(cuT/11),enter=cl01(cuT/24),focus=cuR>0?0:1;
+ // Fundo cinematográfico com aproximação suave e enquadramento que acompanha cada fala.
+ x.fillStyle='#050914';x.fillRect(0,0,W,H);
+ x.save();x.beginPath();x.rect(0,0,W,320);x.clip();
+ const zoom=1.025+.035*Math.sin(cuT/95)+(cuI%2)*.008;
+ const pan=((cuI%3)-1)*5+Math.sin(cuT/70)*3;
+ x.translate(W/2+pan,160);x.scale(zoom,zoom);x.translate(-W/2,-160);
+ [cutLair,cutLab,cutField,cutTiter,cutEnemies,cutTeam,cutTower][L.sc](cuT,L.who);
+ x.restore();
+ // Luz colorida do personagem em cena e partículas de atmosfera.
+ x.save();x.globalCompositeOperation='screen';
+ const glow=x.createRadialGradient(W/2,155,20,W/2,155,390);
+ glow.addColorStop(0,(L.col||'#ffffff')+'22');glow.addColorStop(1,'rgba(0,0,0,0)');
+ x.fillStyle=glow;x.fillRect(0,0,W,320);x.restore();
+ for(let i=0;i<18;i++){const px=(i*97+cuT*(.18+i%3*.07))%W,py=(i*53+cuT*(.12+i%2*.08))%300;
+  x.globalAlpha=.12+.12*pulse;x.fillStyle=i%3?'#d9f8ff':(L.col||'#fff');x.beginPath();x.arc(px,py,1+i%2,0,Math.PI*2);x.fill()}
+ x.globalAlpha=1;
+ // Granulação e vinheta suaves.
+ x.fillStyle='rgba(0,0,0,.10)';for(let y=0;y<320;y+=5)x.fillRect(0,y,W,1);
+ const vg=x.createRadialGradient(W/2,145,110,W/2,160,500);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.58)');x.fillStyle=vg;x.fillRect(0,0,W,320);
+ // Faixas de cinema e título da sequência.
+ x.fillStyle='#050914';x.fillRect(0,0,W,12);x.fillRect(0,310,W,22);
+ if(cuI==0){x.save();x.globalAlpha=enter; x.fillStyle='rgba(4,10,24,.76)';x.beginPath();x.roundRect(W/2-245,20,490,42,12);x.fill();x.strokeStyle='#ffd66b';x.lineWidth=1.5;x.stroke();ttl(CUTT[cuK],fd(cuT,20,170),25,28,'#ffe08a');x.restore()}
+ // Transição curta entre quadros de diálogo.
+ if(cuR>0){x.fillStyle='rgba(0,0,0,'+Math.min(.88,cuR/42)+')';x.fillRect(0,0,W,320);if(cuR>30){x.fillStyle='rgba(255,255,255,.16)';for(let i=0;i<7;i++)x.fillRect(0,((cuT*41+i*67)%320),W,2)}}
+ // Caixa de diálogo redesenhada, com nome, retrato e barra de progresso.
+ const bx=18,by=330,bw=W-36,bh=98;
+ x.save();x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=18;x.shadowOffsetY=5;
+ const panel=x.createLinearGradient(0,by,0,by+bh);panel.addColorStop(0,'#17243c');panel.addColorStop(1,'#080e1c');
+ x.fillStyle=panel;x.beginPath();x.roundRect(bx,by,bw,bh,14);x.fill();x.shadowBlur=0;x.shadowOffsetY=0;
+ x.strokeStyle=L.col||'#fff';x.lineWidth=2.5;x.stroke();
+ x.fillStyle=L.col||'#fff';x.globalAlpha=.13;x.beginPath();x.roundRect(bx+7,by+7,90,bh-14,9);x.fill();x.globalAlpha=1;
  portrait(L.who,L.col,cuT);
- x.font='bold 19px ui-monospace,Menlo,Consolas,monospace';x.textBaseline='top';x.fillStyle=L.col;x.fillText(L.who,128,342);x.fillStyle=L.col;x.globalAlpha=.4;x.fillRect(128,366,Math.min(250,x.measureText(L.who).width+20),2);x.globalAlpha=1;
- x.font='bold 20px ui-monospace,Menlo,Consolas,monospace';const ls=wrapT(L.t,650);let left=cuC;x.fillStyle='#ffe3b8';ls.forEach((ln,i)=>{if(left<=0)return;x.fillText(ln.slice(0,left),128,378+i*28);left-=ln.length+1});
- if(cuC>=L.t.length&&cuR<=0&&Math.floor(cuT/20)%2==0){x.fillStyle=L.col;x.beginPath();x.moveTo(W-56,404);x.lineTo(W-40,404);x.lineTo(W-48,416);x.closePath();x.fill()}
- x.font='500 12px '+F;x.textAlign='right';x.fillStyle='rgba(255,255,255,.5)';x.fillText('Enter ou toque: avançar  ·  Esc: pular',W-20,H-17);x.textAlign='left'}
+ // Indicador visual de quem está falando.
+ x.fillStyle=L.col||'#fff';x.beginPath();x.roundRect(122,by+11,Math.min(210,Math.max(104,x.measureText(L.who).width+26)),25,7);x.fill();
+ x.font='800 14px '+F;x.textBaseline='middle';x.fillStyle='#10182a';x.fillText(L.who,134,by+23);
+ // Texto em duas linhas com entrada gradual e boa leitura.
+ x.textBaseline='top';x.font='600 19px '+F;x.fillStyle='#f5f7ff';
+ const ls=wrapT(L.t,620);let left=cuC;
+ ls.forEach((line,i)=>{if(left<=0)return;const part=line.slice(0,left);x.fillText(part,124,by+47+i*23);left-=line.length+1});
+ // Cursor pulsante e instrução de avanço.
+ if(cuC>=L.t.length&&cuR<=0){x.globalAlpha=.55+.45*pulse;x.fillStyle=L.col||'#fff';x.beginPath();x.moveTo(W-48,by+69);x.lineTo(W-32,by+69);x.lineTo(W-40,by+81);x.closePath();x.fill()}
+ x.globalAlpha=1;x.font='500 11px '+F;x.textAlign='right';x.fillStyle='rgba(225,235,255,.65)';x.fillText('ENTER / TOQUE  •  AVANÇAR     ESC  •  PULAR',W-28,H-13);
+ // Barra discreta para indicar quanto falta da cena.
+ const total=CUT.length,progress=(cuI+(cuC/Math.max(1,L.t.length)))/total;
+ x.fillStyle='rgba(255,255,255,.16)';x.fillRect(18, H-5,W-36,3);x.fillStyle=L.col||'#fff';x.fillRect(18,H-5,(W-36)*cl01(progress),3);
+ x.restore();x.textAlign='left';x.textBaseline='top';x.globalAlpha=1;
+}
 function drawEnd(){x.textBaseline='top';x.textAlign='left';x.globalAlpha=1;x.lineCap='butt';
  const sc=et>=EB[4]?4:et>=EB[3]?3:et>=EB[2]?2:et>=EB[1]?1:0,l=et-EB[sc];
  [endA,endP,endB,endC,endD][sc](l);x.globalAlpha=1;x.textAlign='left';
  if(sc>0&&l<18){x.fillStyle=(sc==4||sc==1?'rgba(0,0,0,':'rgba(255,255,255,')+(1-l/18)+')';x.fillRect(0,0,W,H)}
  if(et<25){x.fillStyle='rgba(0,0,0,'+(1-et/25)+')';x.fillRect(0,0,W,H)}
  if(et>=60&&et<EF){x.save();x.font='500 13px '+F;x.textAlign='right';x.fillStyle='rgba(255,255,255,.9)';x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=4;x.fillText('Enter ou toque para pular',W-14,H-26);x.restore()}}
-/* ===== SENHA DE PROGRESSO (SAVE) ===== */
-const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',MK=0x3FFFFFFF,MM=0x1B873593,MX=0x2A5B3C71;
-let MI=MM;for(let i=0;i<5;i++)MI=Math.imul(MI,2-Math.imul(MM,MI));
-const cs8=v=>(Math.imul(v^0x5bd1e995,2654435761)>>>24)&255;
-function encPw(l,hv,g){let m=0;KEYS.forEach((k,i)=>{if(hv[k])m|=1<<i});const pl=(l&7)|(m<<3)|(Math.min(g,1023)<<12),v=(pl<<8)|cs8(pl),sv=(Math.imul(v,MM)&MK)^MX;
- let o='';for(let i=5;i>=0;i--){o+=AL[(sv>>(i*5))&31];if(i==3)o+='-'}return o}
-function decPw(str){const q=String(str).toUpperCase().replace(/[\s-]/g,'');if(q.length!=6)return null;let sv=0;for(const ch of q){const i=AL.indexOf(ch);if(i<0)return null;sv=sv*32+i}
- const v=Math.imul(sv^MX,MI)&MK,pl=v>>>8;if(cs8(pl)!==(v&255))return null;const l=pl&7,m=(pl>>3)&511,g=pl>>>12;if(l>=LV.length)return null;return{l,m,g}}
-const curPw=()=>encPw(lv,have,got);
+/* ===== SENHAS SIMPLES POR FASE ===== */
+function encPw(l){return 'VACI'+Math.max(1,Math.min(LV.length,l+1))}
+function decPw(str){const q=String(str).toUpperCase().replace(/[\s-]/g,'');const m=q.match(/^VACI([1-8])$/);if(!m)return null;const l=Number(m[1])-1;if(l>=LV.length)return null;return{l,m:0,g:0}}
+const curPw=()=>encPw(lv);
 const pwBox=document.getElementById('pw'),pwF=document.getElementById('pwf'),pwI=document.getElementById('pwi'),pwE=document.getElementById('pwe'),pwC=document.getElementById('pwc'),pwV=document.getElementById('pwv');
 function openPw(){if(!['gate','intro','start','map','lvl','lose','play'].includes(st))return;if(st=='play'){paused=1;K.l=K.r=K.j=0}
- pwC.hidden=st!='map'&&st!='lvl';if(st=='map')pwV.textContent=curPw();if(st=='lvl')pwV.textContent=encPw(lv+1,have,got);pwE.textContent='';pwI.value='';document.getElementById('pwcp').textContent='Copiar senha';pwBox.hidden=false;setTimeout(()=>pwI.focus(),30)}
+ pwC.hidden=st!='map'&&st!='lvl';if(st=='map')pwV.textContent=curPw();if(st=='lvl')pwV.textContent=encPw(lv+1);pwE.textContent='';pwI.value='';document.getElementById('pwcp').textContent='Copiar senha';pwBox.hidden=false;setTimeout(()=>pwI.focus(),30)}
 function closePw(){pwBox.hidden=true;try{pwI.blur()}catch(e){}}
 pwF.addEventListener('submit',e=>{e.preventDefault();const d=decPw(pwI.value);
  if(!d){pwE.textContent='Senha inválida. Confira e tente de novo.';pwF.classList.remove('sh');void pwF.offsetWidth;pwF.classList.add('sh');pwI.focus();return}
